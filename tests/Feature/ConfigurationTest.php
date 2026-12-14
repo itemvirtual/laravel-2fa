@@ -15,6 +15,7 @@ class ConfigurationTest extends TestCase
         $this->assertNotEmpty(config('laravel-2fa.issuer'));
         $this->assertSame(1, config('laravel-2fa.window'));
         $this->assertSame(8, config('laravel-2fa.recovery_codes'));
+        $this->assertTrue(Laravel2fa::isRecoveryCodesEnabled());
     }
 
     public function test_package_only_ships_the_web_guard()

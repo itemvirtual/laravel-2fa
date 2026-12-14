@@ -34,6 +34,7 @@ class PublishedViewsTest extends TestCase
             'method' => 'totp',
             'email' => '',
             'resendAction' => '/',
+            'emailBackup' => false,
             'errors' => new ViewErrorBag(),
         ])->render();
     }

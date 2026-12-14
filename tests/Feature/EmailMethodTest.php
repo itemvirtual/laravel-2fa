@@ -237,4 +237,74 @@ class EmailMethodTest extends TestCase
         $this->assertSame('a*@example.com', Laravel2fa::maskEmail('a@example.com'));
         $this->assertSame('', Laravel2fa::maskEmail(null));
     }
+
+    public function test_totp_user_can_log_in_with_a_code_by_email()
+    {
+        $user = $this->createUser(true);
+
+        $this->post('/web/login', ['id' => $user->id])->assertRedirect('/two-factor/challenge');
+        Mail::assertNothingSent();
+
+        $this->post('/two-factor/challenge/resend')
+            ->assertRedirect('/two-factor/challenge')
+            ->assertSessionHas('laravel-2fa.status', 'code-sent');
+
+        $this->post('/two-factor/challenge', ['email_code' => $this->lastCode()])->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user, 'web');
+    }
+
+    public function test_totp_user_wrong_email_code_is_rejected()
+    {
+        $user = $this->createUser(true);
+        $this->post('/web/login', ['id' => $user->id]);
+        $this->post('/two-factor/challenge/resend');
+        $wrong = $this->lastCode() === '111111' ? '222222' : '111111';
+
+        $this->post('/two-factor/challenge', ['email_code' => $wrong])->assertSessionHasErrors('email_code');
+
+        $this->assertGuest('web');
+    }
+
+    public function test_totp_user_cannot_use_email_when_the_guard_does_not_allow_it()
+    {
+        config()->set('laravel-2fa.guards.web.methods', ['totp']);
+        $user = $this->createUser(true);
+        $this->post('/web/login', ['id' => $user->id]);
+
+        $this->post('/two-factor/challenge/resend')->assertSessionMissing('laravel-2fa.status');
+        Mail::assertNothingSent();
+
+        $this->post('/two-factor/challenge', ['email_code' => '123456'])->assertSessionHasErrors('code');
+
+        $this->assertGuest('web');
+    }
+
+    public function test_challenge_view_offers_the_email_backup_to_totp_users()
+    {
+        config()->set('laravel-2fa.guards.web.views.challenge', 'laravel-2fa::challenge');
+        $user = $this->createUser(true);
+        $this->post('/web/login', ['id' => $user->id]);
+
+        $this->get('/two-factor/challenge')
+            ->assertSee('data-mode="code"', false)
+            ->assertSee('form="l2fa-resend"', false)
+            ->assertSee('name="email_code"', false);
+
+        $this->post('/two-factor/challenge/resend');
+
+        $this->get('/two-factor/challenge')->assertSee('data-mode="email"', false);
+    }
+
+    public function test_challenge_view_hides_the_email_backup_when_the_guard_does_not_allow_it()
+    {
+        config()->set('laravel-2fa.guards.web.methods', ['totp']);
+        config()->set('laravel-2fa.guards.web.views.challenge', 'laravel-2fa::challenge');
+        $user = $this->createUser(true);
+        $this->post('/web/login', ['id' => $user->id]);
+
+        $this->get('/two-factor/challenge')
+            ->assertDontSee('name="email_code"', false)
+            ->assertDontSee('form="l2fa-resend"', false);
+    }
 }
