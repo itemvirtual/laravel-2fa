@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Illuminate\Http\RedirectResponse|null challengeIfRequired(\Illuminate\Http\Request $request, string $guard)
  * @method static array methodsFor(string $guard)
  * @method static array availableMethods(string $guard, \Itemvirtual\Laravel2fa\Contracts\TwoFactorAuthenticatable $user)
+ * @method static bool canUseEmailCode(string $guard, \Itemvirtual\Laravel2fa\Contracts\TwoFactorAuthenticatable $user)
  * @method static void updateSettings(\Illuminate\Http\Request $request, string $guard, \Itemvirtual\Laravel2fa\Contracts\TwoFactorAuthenticatable $user, bool $enabled, string|null $method = null)
  * @method static \Illuminate\Contracts\View\View formFields(string $guard, \Itemvirtual\Laravel2fa\Contracts\TwoFactorAuthenticatable $user)
  * @method static array regenerateRecoveryCodes(\Illuminate\Http\Request $request, \Itemvirtual\Laravel2fa\Contracts\TwoFactorAuthenticatable $user)

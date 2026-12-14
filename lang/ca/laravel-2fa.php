@@ -24,6 +24,7 @@ return [
     'challenge_recovery_text' => 'Confirma l\'accés al teu compte introduint un dels teus codis de recuperació.',
     'use_recovery_code' => 'Fes servir un codi de recuperació',
     'use_authentication_code' => 'Fes servir un codi d\'autenticació',
+    'send_code_by_email' => 'No pots fer servir el codi? Envia\'m un per correu',
     'log_in' => 'Inicia la sessió',
 
     // Form fields

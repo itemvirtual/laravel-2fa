@@ -24,6 +24,7 @@ return [
     'challenge_recovery_text' => 'Please confirm access to your account by entering one of your emergency recovery codes.',
     'use_recovery_code' => 'Use a recovery code',
     'use_authentication_code' => 'Use an authentication code',
+    'send_code_by_email' => 'Can\'t use the code? Email me one instead',
     'log_in' => 'Log in',
 
     // Form fields

@@ -359,7 +359,7 @@ sent by email on every login.
 - The address is read from the `email` attribute; override `getTwoFactorEmail()` in the model to use another one
 - Users without an email address can only choose `totp`
 - The email view is `laravel-2fa::mail.code` (published with the other views)
-- Recovery codes work for both methods
+- Recovery codes work for both methods (when `enable_recovery_codes` is `true`)
 
 ```php
 public function getTwoFactorEmail(): ?string
@@ -367,6 +367,16 @@ public function getTwoFactorEmail(): ?string
     return $this->notification_email ?: $this->email;
 }
 ```
+
+### Email backup for authenticator users
+
+When the guard allows `email` and the user has an email address, users with the `totp` method see a "Can't use the
+code? Email me one instead" link in the challenge. It sends a code and opens the email mode of the challenge, so the
+user can log in if the authenticator app is not available.
+
+- The code is sent through the resend route (`challenge.resend`) and follows the same `email.*` options and throttling
+- The code is sent in the `email_code` input and checked apart from the authenticator code
+- "Use an authentication code" goes back to the authenticator code
 
 ## Login integration (Breeze)
 
@@ -449,15 +459,16 @@ different layout:
 
 Variables available in the challenge view:
 
-| Variable        | Description                                              |
-|-----------------|----------------------------------------------------------|
-| `$guard`        | Guard name                                               |
-| `$action`       | URL of the form (`POST`); send `code` or `recovery_code` |
-| `$method`       | `totp` or `email`                                        |
-| `$email`        | Masked email address (e.g. `j***@example.com`)           |
-| `$resendAction` | URL to send a new email code (`POST`)                    |
+| Variable        | Description                                                            |
+|-----------------|------------------------------------------------------------------------|
+| `$guard`        | Guard name                                                             |
+| `$action`       | URL of the form (`POST`); send `code`, `email_code` or `recovery_code` |
+| `$method`       | `totp` or `email`                                                      |
+| `$email`        | Masked email address (e.g. `j***@example.com`)                         |
+| `$resendAction` | URL to send a new email code (`POST`)                                  |
+| `$emailBackup`  | `true` when a `totp` user can receive a code by email                  |
 
-Errors are returned in `code` or `recovery_code`.
+Errors are returned in `code`, `email_code` or `recovery_code`.
 
 Variables available in the fields view:
 

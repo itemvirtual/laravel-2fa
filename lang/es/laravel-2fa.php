@@ -24,6 +24,7 @@ return [
     'challenge_recovery_text' => 'Confirma el acceso a tu cuenta introduciendo uno de tus códigos de recuperación.',
     'use_recovery_code' => 'Usar un código de recuperación',
     'use_authentication_code' => 'Usar un código de autenticación',
+    'send_code_by_email' => '¿No puedes usar el código? Envíame uno por email',
     'log_in' => 'Iniciar sesión',
 
     // Form fields

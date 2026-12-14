@@ -17,6 +17,7 @@
         .l2fa-input:focus { outline: 2px solid #4f46e5; outline-offset: -1px; border-color: #4f46e5; }
         .l2fa-error { margin: 6px 0 0; color: #dc2626; font-size: 14px; }
         .l2fa-status { margin: 0 0 16px; padding: 10px 12px; background: #ecfdf5; color: #065f46; border-radius: 6px; }
+        .l2fa-submit { margin-top: 16px; }
         .l2fa-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
         .l2fa-button { padding: 10px 18px; border: 0; border-radius: 6px; background: #4f46e5; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
         .l2fa-button:hover { background: #4338ca; }

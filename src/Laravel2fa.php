@@ -82,6 +82,11 @@ class Laravel2fa
         }));
     }
 
+    public function canUseEmailCode(string $guard, TwoFactorAuthenticatable $user): bool
+    {
+        return in_array('email', $this->availableMethods($guard, $user), true);
+    }
+
     public function updateSettings(Request $request, string $guard, TwoFactorAuthenticatable $user, bool $enabled, ?string $method = null): void
     {
         if (!$enabled) {

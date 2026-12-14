@@ -24,6 +24,7 @@ class ChallengeController extends Controller
             'method' => $user->getTwoFactorMethod(),
             'email' => Laravel2fa::maskEmail($user->getTwoFactorEmail()),
             'resendAction' => route(Laravel2fa::routeName($guard, 'challenge.resend')),
+            'emailBackup' => $user->getTwoFactorMethod() !== 'email' && Laravel2fa::canUseEmailCode($guard, $user),
         ]);
     }
 
@@ -33,6 +34,7 @@ class ChallengeController extends Controller
 
         $request->validate([
             'code' => ['nullable', 'string'],
+            'email_code' => ['nullable', 'string'],
             'recovery_code' => ['nullable', 'string'],
         ]);
 
@@ -47,6 +49,10 @@ class ChallengeController extends Controller
         if ($request->filled('code')) {
             if (!Laravel2fa::verifyCode($request, $guard, $user, $request->input('code'))) {
                 return $challenge->withErrors(['code' => trans('laravel-2fa::laravel-2fa.invalid_code')]);
+            }
+        } elseif ($request->filled('email_code') && Laravel2fa::canUseEmailCode($guard, $user)) {
+            if (!Laravel2fa::verifyEmailCode($request, $guard, $request->input('email_code'))) {
+                return $challenge->withErrors(['email_code' => trans('laravel-2fa::laravel-2fa.invalid_code')]);
             }
         } elseif (Laravel2fa::isRecoveryCodesEnabled() && $request->filled('recovery_code')) {
             if (!$user->useRecoveryCode($request->input('recovery_code'))) {
@@ -72,7 +78,7 @@ class ChallengeController extends Controller
 
         $challenge = redirect()->route(Laravel2fa::routeName($guard, 'challenge'));
 
-        if ($user->getTwoFactorMethod() !== 'email') {
+        if ($user->getTwoFactorMethod() !== 'email' && !Laravel2fa::canUseEmailCode($guard, $user)) {
             return $challenge;
         }
 
