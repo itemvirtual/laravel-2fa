@@ -132,7 +132,7 @@ class Laravel2fa
 
     public function regenerateRecoveryCodes(Request $request, TwoFactorAuthenticatable $user): array
     {
-        if (!$user->hasTwoFactorConfirmed()) {
+        if (!$this->isRecoveryCodesEnabled() || !$user->hasTwoFactorConfirmed()) {
             return [];
         }
 
@@ -289,6 +289,11 @@ class Laravel2fa
     public function generateSecret(): string
     {
         return $this->google2fa()->generateSecretKey(32);
+    }
+
+    public function isRecoveryCodesEnabled(): bool
+    {
+        return (bool)config('laravel-2fa.enable_recovery_codes', true);
     }
 
     public function generateRecoveryCodes(): array

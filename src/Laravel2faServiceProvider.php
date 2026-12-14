@@ -14,9 +14,14 @@ class Laravel2faServiceProvider extends ServiceProvider
         /*
          * Optional methods to load your package assets
          */
-        $this->loadViewsFrom([$this->publishedViewsPath(), __DIR__ . '/../resources/views'], 'laravel-2fa');
         $this->loadTranslationsFrom(__DIR__ . '/../lang', 'laravel-2fa');
+        $this->loadViewsFrom([$this->publishedViewsPath(), __DIR__ . '/../resources/views'], 'laravel-2fa');
         $this->loadRoutesFrom(__DIR__ . '/routes.php');
+
+        // add a logging channel
+        if (config('laravel-2fa.logging', null) && config('laravel-2fa.save_logs', null)) {
+            $this->app->make('config')->set('logging.channels.laravel-2fa', config('laravel-2fa.logging'));
+        }
 
         if ($this->app->runningInConsole()) {
             $this->publishes([
@@ -32,11 +37,6 @@ class Laravel2faServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__ . '/../database/migrations/add_two_factor_columns.php.stub' => database_path('migrations/' . date('Y_m_d_His') . '_add_two_factor_columns.php'),
             ], 'migrations');
-
-            // add a logging channel
-            if (config('laravel-2fa.logging', null) && config('laravel-2fa.save_logs', null)) {
-                $this->app->make('config')->set('logging.channels.laravel-2fa', config('laravel-2fa.logging'));
-            }
 
             // Registering package commands.
             $this->commands([

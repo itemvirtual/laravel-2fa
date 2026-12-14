@@ -10,11 +10,13 @@ return [
     | issuer: name shown in the authenticator app
     | window: accepted drift, in 30 second periods, before and after the current one
     | recovery_codes: number of recovery codes generated for each user
+    | enable_recovery_codes: show the recovery codes links in the profile form and the challenge
     |
     */
     'issuer' => env('LARAVEL_2FA_ISSUER', env('APP_NAME', 'Laravel')),
     'window' => (int)env('LARAVEL_2FA_WINDOW', 1),
     'recovery_codes' => (int)env('LARAVEL_2FA_RECOVERY_CODES', 8),
+    'enable_recovery_codes' => (bool)env('LARAVEL_2FA_ENABLE_RECOVERY_CODES', true),
 
     /*
     |--------------------------------------------------------------------------
@@ -102,11 +104,14 @@ return [
     | Logs
     |--------------------------------------------------------------------------
     |
-    | Save logs when the laravel-2fa:doctrine-mappings command modifies
-    | the xml-mappings. The 'logging' array is the log channel configuration
+    | save_logs: register a dedicated "laravel-2fa" log channel so the
+    | package logs do not go to the default Laravel channel
+    | logging: channel configuration, any option supported by Laravel logging
     |
     */
+
     'save_logs' => true,
+
     'logging' => [
         'driver' => 'daily',
         'path' => storage_path('logs/laravel-2fa.log'),

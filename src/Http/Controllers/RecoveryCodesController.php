@@ -19,7 +19,7 @@ class RecoveryCodesController extends Controller
             throw new LogicException('The [' . $guard . '] user model must implement ' . TwoFactorAuthenticatable::class . '.');
         }
 
-        if (!$user->hasTwoFactorEnabled() || !$user->hasTwoFactorConfirmed()) {
+        if (!Laravel2fa::isRecoveryCodesEnabled() || !$user->hasTwoFactorEnabled() || !$user->hasTwoFactorConfirmed()) {
             return redirect(Laravel2fa::guardConfig($guard, 'redirect', '/'));
         }
 

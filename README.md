@@ -60,29 +60,31 @@ php artisan vendor:publish --provider="Itemvirtual\Laravel2fa\Laravel2faServiceP
 
 ### Environment variables
 
-| Variable                         | Default    | Description                                                |
-|----------------------------------|------------|------------------------------------------------------------|
-| `LARAVEL_2FA_ISSUER`             | `APP_NAME` | Name shown in the authenticator app                        |
-| `LARAVEL_2FA_WINDOW`             | `1`        | Accepted drift, in 30 second periods, before and after now |
-| `LARAVEL_2FA_RECOVERY_CODES`     | `8`        | Number of recovery codes generated for each user           |
-| `LARAVEL_2FA_EMAIL_EXPIRES`      | `10`       | Minutes before an email code expires                       |
-| `LARAVEL_2FA_EMAIL_LENGTH`       | `6`        | Digits of the email code                                   |
-| `LARAVEL_2FA_EMAIL_MAX_ATTEMPTS` | `5`        | Wrong attempts before an email code is discarded           |
+| Variable                            | Default    | Description                                                |
+|-------------------------------------|------------|------------------------------------------------------------|
+| `LARAVEL_2FA_ISSUER`                | `APP_NAME` | Name shown in the authenticator app                        |
+| `LARAVEL_2FA_WINDOW`                | `1`        | Accepted drift, in 30 second periods, before and after now |
+| `LARAVEL_2FA_RECOVERY_CODES`        | `8`        | Number of recovery codes generated for each user           |
+| `LARAVEL_2FA_ENABLE_RECOVERY_CODES` | `true`     | Enable recovery codes in the profile form and the login    |
+| `LARAVEL_2FA_EMAIL_EXPIRES`         | `10`       | Minutes before an email code expires                       |
+| `LARAVEL_2FA_EMAIL_LENGTH`          | `6`        | Digits of the email code                                   |
+| `LARAVEL_2FA_EMAIL_MAX_ATTEMPTS`    | `5`        | Wrong attempts before an email code is discarded           |
 
 ### Reference
 
-| Key                  | Description                                                                          |
-|----------------------|--------------------------------------------------------------------------------------|
-| `issuer`             | Name shown in the authenticator app                                                  |
-| `window`             | Accepted drift, in 30 second periods                                                 |
-| `recovery_codes`     | Number of recovery codes                                                             |
-| `email`              | Email method options: `expires`, `length`, `max_attempts`                            |
-| `authenticator_apps` | Apps suggested next to the QR code (name => download URL); empty array hides them    |
-| `guards`             | One entry per auth guard, see below                                                  |
-| `views_path`         | Directory inside `resources/views` where views are published (default `laravel-2fa`) |
-| `xml_mappings_path`  | Doctrine xml-mappings directory used by `laravel-2fa:doctrine-mappings`              |
-| `save_logs`          | Log the changes made by `laravel-2fa:doctrine-mappings`                              |
-| `logging`            | Log channel used when `save_logs` is enabled                                         |
+| Key                     | Description                                                                                   |
+|-------------------------|-----------------------------------------------------------------------------------------------|
+| `issuer`                | Name shown in the authenticator app                                                           |
+| `window`                | Accepted drift, in 30 second periods                                                          |
+| `recovery_codes`        | Number of recovery codes                                                                      |
+| `enable_recovery_codes` | Show, generate, download and accept recovery codes; `false` hides and rejects them everywhere |
+| `email`                 | Email method options: `expires`, `length`, `max_attempts`                                     |
+| `authenticator_apps`    | Apps suggested next to the QR code (name => download URL); empty array hides them             |
+| `guards`                | One entry per auth guard, see below                                                           |
+| `views_path`            | Directory inside `resources/views` where views are published (default `laravel-2fa`)          |
+| `xml_mappings_path`     | Doctrine xml-mappings directory used by `laravel-2fa:doctrine-mappings`                       |
+| `save_logs`             | Log the changes made by `laravel-2fa:doctrine-mappings`                                       |
+| `logging`               | Log channel used when `save_logs` is enabled                                                  |
 
 Options of each guard (`guards.{name}`):
 

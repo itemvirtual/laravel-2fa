@@ -48,7 +48,7 @@ class ChallengeController extends Controller
             if (!Laravel2fa::verifyCode($request, $guard, $user, $request->input('code'))) {
                 return $challenge->withErrors(['code' => trans('laravel-2fa::laravel-2fa.invalid_code')]);
             }
-        } elseif ($request->filled('recovery_code')) {
+        } elseif (Laravel2fa::isRecoveryCodesEnabled() && $request->filled('recovery_code')) {
             if (!$user->useRecoveryCode($request->input('recovery_code'))) {
                 return $challenge->withErrors(['recovery_code' => trans('laravel-2fa::laravel-2fa.invalid_recovery_code')]);
             }
