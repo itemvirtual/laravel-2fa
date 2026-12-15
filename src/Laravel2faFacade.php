@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static bool verify(\Itemvirtual\Laravel2fa\Contracts\TwoFactorAuthenticatable $user, string $code)
  * @method static string generateSecret()
  * @method static bool isRecoveryCodesEnabled()
+ * @method static string recoveryCodesFilename()
  * @method static array generateRecoveryCodes()
  * @method static string otpauthUrl(\Itemvirtual\Laravel2fa\Contracts\TwoFactorAuthenticatable $user)
  * @method static string qrCodeSvg(\Itemvirtual\Laravel2fa\Contracts\TwoFactorAuthenticatable $user, int $size = 192)

@@ -17,12 +17,14 @@ class RecoveryCodesDownloadTest extends TestCase
 
     public function test_confirmed_user_downloads_the_codes_as_txt()
     {
+        config(['laravel-2fa.recovery_codes_filename' => 'my-app-recovery-codes']);
+
         $user = $this->createUser(true);
 
         $response = $this->actingAs($user, 'web')->get('/two-factor/recovery-codes/download');
 
         $response->assertOk()
-            ->assertDownload('recovery-codes.txt')
+            ->assertDownload('my-app-recovery-codes.txt')
             ->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
 
         $this->assertSame(implode(PHP_EOL, $user->getRecoveryCodes()) . PHP_EOL, $response->streamedContent());

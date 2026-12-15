@@ -11,12 +11,14 @@ return [
     | window: accepted drift, in 30 second periods, before and after the current one
     | recovery_codes: number of recovery codes generated for each user
     | enable_recovery_codes: show the recovery codes links in the profile form and the challenge
+    | recovery_codes_filename: name of the downloaded recovery codes file, without the .txt extension
     |
     */
     'issuer' => env('LARAVEL_2FA_ISSUER', env('APP_NAME', 'Laravel')),
     'window' => (int)env('LARAVEL_2FA_WINDOW', 1),
     'recovery_codes' => (int)env('LARAVEL_2FA_RECOVERY_CODES', 8),
     'enable_recovery_codes' => (bool)env('LARAVEL_2FA_ENABLE_RECOVERY_CODES', true),
+    'recovery_codes_filename' => \Illuminate\Support\Str::slug((string)env('APP_NAME', 'web')) . '-' . date('YmdHis') . '-recovery-codes',
 
     /*
     |--------------------------------------------------------------------------

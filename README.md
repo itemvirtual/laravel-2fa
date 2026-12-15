@@ -11,7 +11,7 @@ and views.
 - Any authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy...) or a code sent by email
 - Single use recovery codes
 - Each user turns 2FA on or off and chooses the method from their profile form
-- Database columns added with a Laravel migration or with Doctrine xml-mappings
+- Database columns added with a Laravel migration
 
 ## Table of contents
 
@@ -72,19 +72,17 @@ php artisan vendor:publish --provider="Itemvirtual\Laravel2fa\Laravel2faServiceP
 
 ### Reference
 
-| Key                     | Description                                                                                   |
-|-------------------------|-----------------------------------------------------------------------------------------------|
-| `issuer`                | Name shown in the authenticator app                                                           |
-| `window`                | Accepted drift, in 30 second periods                                                          |
-| `recovery_codes`        | Number of recovery codes                                                                      |
-| `enable_recovery_codes` | Show, generate, download and accept recovery codes; `false` hides and rejects them everywhere |
-| `email`                 | Email method options: `expires`, `length`, `max_attempts`                                     |
-| `authenticator_apps`    | Apps suggested next to the QR code (name => download URL); empty array hides them             |
-| `guards`                | One entry per auth guard, see below                                                           |
-| `views_path`            | Directory inside `resources/views` where views are published (default `laravel-2fa`)          |
-| `xml_mappings_path`     | Doctrine xml-mappings directory used by `laravel-2fa:doctrine-mappings`                       |
-| `save_logs`             | Log the changes made by `laravel-2fa:doctrine-mappings`                                       |
-| `logging`               | Log channel used when `save_logs` is enabled                                                  |
+| Key                       | Description                                                                                   |
+|---------------------------|-----------------------------------------------------------------------------------------------|
+| `issuer`                  | Name shown in the authenticator app                                                           |
+| `window`                  | Accepted drift, in 30 second periods                                                          |
+| `recovery_codes`          | Number of recovery codes                                                                      |
+| `enable_recovery_codes`   | Show, generate, download and accept recovery codes; `false` hides and rejects them everywhere |
+| `recovery_codes_filename` | Download file name without `.txt` (default `{app-name}-{YmdHis}-recovery-codes`)             |
+| `email`                   | Email method options: `expires`, `length`, `max_attempts`                                     |
+| `authenticator_apps`      | Apps suggested next to the QR code (name => download URL); empty array hides them             |
+| `guards`                  | One entry per auth guard, see below                                                           |
+| `views_path`              | Directory inside `resources/views` where views are published (default `laravel-2fa`)          |
 
 Options of each guard (`guards.{name}`):
 
@@ -150,9 +148,7 @@ Every guard table gets these columns:
 | `two_factor_last_timestamp` | unsigned big integer, nullable | Last accepted code timestamp (replay guard)    |
 | `two_factor_confirmed_at`   | timestamp, nullable            | When the method was made ready                 |
 
-Configure the guards before adding the columns: both options read the tables from `laravel-2fa.guards`.
-
-### Option 1: migration
+Configure the guards before adding the columns: the migration reads the tables from `laravel-2fa.guards`.
 
 ```bash
 php artisan vendor:publish --provider="Itemvirtual\Laravel2fa\Laravel2faServiceProvider" --tag=migrations
@@ -161,51 +157,6 @@ php artisan migrate
 
 The migration adds the missing columns to the table of every configured guard and skips the ones that already
 exist, so it can be run on tables that are partially set up.
-
-### Option 2: Doctrine xml-mappings
-
-For projects that keep the database in sync with Doctrine xml-mappings (e.g. with
-[itemvirtual/laravel-doctrine](https://github.com/itemvirtual/laravel-doctrine)) instead of migrations.
-
-The command adds the fields to the existing mapping of every guard table, located in `xml_mappings_path`
-(default `database/doctrine/xml-mappings`):
-
-```bash
-# Preview the changes
-php artisan laravel-2fa:doctrine-mappings --dry-run
-
-# Write the fields into the mappings
-php artisan laravel-2fa:doctrine-mappings
-
-# Update the database
-php artisan doctrine:update
-```
-
-- It never touches the database, only the `.dcm.xml` files
-- Fields that already exist are skipped, so it can be run more than once
-- Before writing anything it checks that the path exists and that every guard table has a mapping; otherwise it
-  exits with code 1 and no file is modified. Mappings of other tables are ignored
-
-To add the fields by hand, paste them inside the `<entity>` element of each guard mapping:
-
-<!-- @formatter:off -->
-```xml
-<field name="twoFactorEnabled" type="boolean" column="two_factor_enabled" nullable="false">
-    <options>
-        <option name="default">0</option>
-    </options>
-</field>
-<field name="twoFactorMethod" type="string" column="two_factor_method" length="10" nullable="true"/>
-<field name="twoFactorSecret" type="text" column="two_factor_secret" nullable="true"/>
-<field name="twoFactorRecoveryCodes" type="text" column="two_factor_recovery_codes" nullable="true"/>
-<field name="twoFactorLastTimestamp" type="bigint" column="two_factor_last_timestamp" nullable="true">
-    <options>
-        <option name="unsigned">true</option>
-    </options>
-</field>
-<field name="twoFactorConfirmedAt" type="datetime" column="two_factor_confirmed_at" nullable="true"/>
-```
-<!-- @formatter:on -->
 
 ## Model setup
 
@@ -433,15 +384,15 @@ Registered for every guard listed in `guards`, with the guard `prefix` and `midd
 | POST   | `two-factor/challenge/resend`        | `laravel-2fa.web.challenge.resend`        | `guest:web`, throttle |
 | GET    | `two-factor/recovery-codes/download` | `laravel-2fa.web.recovery-codes.download` | `auth:web`            |
 
-- `recovery-codes/download`: downloads the current recovery codes of the authenticated user as `recovery-codes.txt`,
-  one code per line. Users without 2FA are redirected to the guard `redirect`
+- `recovery-codes/download`: downloads the current recovery codes of the authenticated user as
+  `{recovery_codes_filename}.txt`, one code per line. Users without 2FA are redirected to the guard `redirect`
 - Guards not listed in `guards` have no routes and no challenge
 
 ## Views
 
 The package ships standalone views (`laravel-2fa::layout`, `laravel-2fa::challenge`) with
 inline CSS and no external assets, and the `laravel-2fa::fields` partial for the profile form, without styles: publish
-it to add the classes of your project (e.g. Bootstrap).
+it to add the classes of your project.
 
 Publishing them copies them to `resources/views/{views_path}` (default `resources/views/laravel-2fa`). Views found
 there override the package ones and the missing ones fall back to the package, so you can publish all of them and
@@ -484,78 +435,12 @@ Variables available in the fields view:
 | `$qrCode`        | QR code SVG with `totp`, `null` when editing another user   |
 | `$secret`        | Setup key with `totp`, `null` when editing another user     |
 
-### Styling the fields (Bootstrap 5)
+### Customizing the views
 
-The `fields` view has no styles. Publish the views and replace `resources/views/laravel-2fa/fields.blade.php` with
-your own markup. Example for a Bootstrap 5 form; keep the field names (`two_factor_enabled`, `two_factor_method`,
-`two_factor_regenerate_codes`) and the `old()` default of the checkbox:
-
-```blade
-<h2 class="h5 mb-3">{{ trans('laravel-2fa::laravel-2fa.two_factor_authentication') }}</h2>
-
-<div class="row g-3 align-items-end justify-content-between">
-    <div class="col-12 col-lg-6">
-        <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="l2fa-enabled-{{ $guard }}" name="two_factor_enabled" value="1" @checked(old('two_factor_enabled', session()->hasOldInput() ? false : $enabled))>
-            <label class="form-check-label" for="l2fa-enabled-{{ $guard }}">{{ trans('laravel-2fa::laravel-2fa.enable_two_factor') }}</label>
-        </div>
-    </div>
-
-    <div class="col-12 col-lg-4">
-        <label class="form-label" for="l2fa-method-{{ $guard }}">{{ trans('laravel-2fa::laravel-2fa.method') }}</label>
-        <select class="form-select" id="l2fa-method-{{ $guard }}" name="two_factor_method">
-            @foreach ($methods as $option)
-                <option value="{{ $option }}" @selected(old('two_factor_method', $method) === $option)>{{ $option === 'email' ? trans('laravel-2fa::laravel-2fa.method_email') : trans('laravel-2fa::laravel-2fa.method_totp') }}</option>
-            @endforeach
-        </select>
-    </div>
-</div>
-
-@if($qrCode)
-    @if(config('laravel-2fa.authenticator_apps'))
-        <div class="border-top pt-3 mt-3">
-            <p class="small mb-2">{{ trans('laravel-2fa::laravel-2fa.fields_totp_apps') }}</p>
-            <ul class="list-inline small mb-0">
-                @foreach (config('laravel-2fa.authenticator_apps') as $appName => $appUrl)
-                    <li class="list-inline-item"><a href="{{ $appUrl }}" target="_blank" rel="noopener">{{ $appName }}</a></li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <div class="d-flex flex-wrap align-items-center gap-3 border-top pt-3 mt-3">
-        <div class="bg-white p-2 border rounded">{!! $qrCode !!}</div>
-        <div>
-            <p class="small mb-2">{{ trans('laravel-2fa::laravel-2fa.fields_totp_text') }}</p>
-            <code class="user-select-all">{{ $secret }}</code>
-        </div>
-    </div>
-@endif
-
-@if($confirmed)
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top pt-3 mt-3">
-        <div class="form-check mb-0">
-            <input class="form-check-input" type="checkbox" id="l2fa-regenerate-{{ $guard }}" name="two_factor_regenerate_codes" value="1">
-            <label class="form-check-label" for="l2fa-regenerate-{{ $guard }}">{{ trans('laravel-2fa::laravel-2fa.generate_new_recovery_codes') }}</label>
-        </div>
-
-        @if($downloadUrl)
-            <a class="btn btn-sm btn-outline-secondary" href="{{ $downloadUrl }}">{{ trans('laravel-2fa::laravel-2fa.download_recovery_codes') }}</a>
-        @endif
-    </div>
-@endif
-
-@if(!empty($recoveryCodes))
-    <div class="alert alert-info mt-3 mb-0">
-        <p class="small mb-2">{{ trans('laravel-2fa::laravel-2fa.store_recovery_codes') }}</p>
-        <ul class="list-unstyled row row-cols-2 row-cols-md-4 g-1 font-monospace small mb-0">
-            @foreach ($recoveryCodes as $recoveryCode)
-                <li class="col">{{ $recoveryCode }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-```
+Every package view can be replaced locally: publish the views and edit the copies in `resources/views/{views_path}`.
+The local copies take precedence over the package views, so the markup and the styles can be adapted to the project
+without touching the package. Keep the field names (`two_factor_enabled`, `two_factor_method`,
+`two_factor_regenerate_codes`) and the inputs of the challenge (`code`, `email_code`, `recovery_code`).
 
 ## Translations
 

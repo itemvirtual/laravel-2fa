@@ -301,6 +301,11 @@ class Laravel2fa
         return (bool)config('laravel-2fa.enable_recovery_codes', true);
     }
 
+    public function recoveryCodesFilename(): string
+    {
+        return config('laravel-2fa.recovery_codes_filename', 'recovery-codes') . '.txt';
+    }
+
     public function generateRecoveryCodes(): array
     {
         $codes = [];

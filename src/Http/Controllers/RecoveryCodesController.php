@@ -25,6 +25,6 @@ class RecoveryCodesController extends Controller
 
         return response()->streamDownload(function () use ($user) {
             echo implode(PHP_EOL, $user->getRecoveryCodes()) . PHP_EOL;
-        }, 'recovery-codes.txt', ['Content-Type' => 'text/plain']);
+        }, Laravel2fa::recoveryCodesFilename(), ['Content-Type' => 'text/plain']);
     }
 }
